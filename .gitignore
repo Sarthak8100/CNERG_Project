@@ -1,0 +1,4 @@
+vaani_dataset/
+__pycache__/
+*.pyc
+.venv/

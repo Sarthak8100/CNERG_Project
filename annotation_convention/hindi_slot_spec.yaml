@@ -1,0 +1,134 @@
+# Hindi slot-tagging spec: Vaani-Atypical-Speech-Corpus (config: Hindi)
+# Normative Appendix A of the Hindi Slot Annotation Convention.
+# Lexicons are matched after normalization (NFC, nukta removed, chandrabindu->anusvara,
+# Latin lowercased) and light suffix stemming of plural/oblique endings.
+version: "1.2"
+source_field: transcription          # the ONLY field that is tagged
+output_field: tagged_transcription
+entities_field: entities          # derived: {PLACE:[],OBJECT:[],TIME:[]}, exact span text, dedup, first-occurrence order
+reference_field: verbatim_transcription   # reading aid only; never adds/changes tags; its markup never enters a span
+row_status_values: [tagged, skipped_non_hindi, skipped_no_devanagari]
+
+tags: [PLACE, OBJECT, TIME]
+tag_regex: '<(PLACE|OBJECT|TIME)>|</(PLACE|OBJECT|TIME)>'
+nesting: forbidden
+invariant: strip_tags(tagged) == raw          # byte-identical round trip
+
+boundaries:
+  # character allowed immediately BEFORE an opening tag / AFTER a closing tag
+  # (besides start/end of string). '-' before an opening tag only for a stutter fragment.
+  allowed_outer_chars: [' ', "\t", "\n", '"', "'", '“', '”', '‘', '’', '।', ',', '.', '!', '?', ';', ':', '(', ')', '|']
+  # characters never allowed inside a span ('.' and '-' allowed only between two letters)
+  forbidden_inner_chars: ['"', "'", '“', '”', '‘', '’', '।', ',', '!', '?', ';', ':', '(', ')', '|', "\n"]
+
+postpositions:
+  simple: [में, मे, पर, पे, से, को, तक, ने]
+  genitive: [का, की, के, वाला, वाली, वाले]   # may appear INSIDE a span (compound rule), never at its edge
+  compound: [के पास, के अंदर, के अन्दर, के बाहर, के ऊपर, के नीचे, के सामने, के पीछे,
+             के बगल में, के साथ, के लिए, के लिये, के बाद, के पहले, से पहले, की तरफ, की ओर,
+             के बीच, के किनारे, के दौरान, के आसपास, के आस-पास, के अलावा, के कारण, की वजह से]
+
+hard_boundary_tokens:   # may never appear anywhere inside a span
+  [में, मे, पर, पे, से, को, तक, ने, और, या, तथा, व, एवं, है, हैं, था, थी, थे, हो, रहा, रही, रहे]
+
+span_initial_forbidden:
+  determiners_quantifiers: [यह, ये, वह, वो, वे, इस, उस, इन, उन, कुछ, बहुत, सारे, सारी, सारा, सब, सभी,
+                            हर, प्रत्येक, कई, कोई, थोड़ा, थोड़े, थोड़ी, पूरा, पूरी, पूरे, अनेक, ऐसा, ऐसी, ऐसे,
+                            मेरा, मेरी, मेरे, हमारा, हमारी, हमारे, उसका, उसकी, उसके, इसका, इसकी, इसके,
+                            अपना, अपनी, अपने, उनका, उनकी, उनके]
+  numerals: [एक, दो, तीन, चार, पाँच, पांच, छह, छः, सात, आठ, नौ, दस, ग्यारह, बारह, बीस, पचास, सौ, हज़ार]
+  time_allowed_initial: [यह, ये, वह, वो, इस, उस, इन, उन, एक, दो, तीन, चार, पाँच, पांच, छह, छः, सात, आठ,
+                         नौ, दस, ग्यारह, बारह, बीस, पचास, सौ, हज़ार]   # TIME may start with these (and digits)
+  descriptive_adjectives: [लाल, नीला, नीली, नीले, पीला, पीली, पीले, पिला, हरा, हरी, हरे, काला, काली, काले,
+                           सफेद, भूरा, भूरी, भूरे, गुलाबी, नारंगी, केसरी, बैंगनी, सुनहरा, सुनहरी,
+                           रेड, ब्लू, ब्ल्यू, ग्रीन, येलो, व्हाइट, वाइट, ब्लैक, पिंक, ऑरेंज, ब्राउन, पर्पल, ग्रे, सिल्वर,
+                           बड़ा, बड़ी, बड़े, छोटा, छोटी, छोटे, लंबा, लंबी, लंबे, ऊंचा, ऊंची, ऊंचे,
+                           सुंदर, सुन्दर, खूबसूरत, अच्छा, अच्छी, अच्छे, साफ, गंदा, गंदी, गंदे, पुराना, पुरानी, पुराने,
+                           नया, नई, नए, नये, ठंडा, ठंडी, ठंडे, गरम, गर्म, ताजा, ताजी, ताजे, खाली, भारी, हल्का,
+                           सूखा, गीला, रंगीन, रंग-बिरंगा, रंग-बिरंगी, रंग-बिरंगे, रंगबिरंगी, अलग, अलग-अलग]
+  exceptions: [लाल किला, नीली मस्जिद, ब्लैक बोर्ड, व्हाइट बोर्ड, ग्रीन टी]   # lexicalized names, tagged whole
+
+lexicalized_place_compounds: [नदी किनारे, सड़क किनारे, समुद्र किनारे, तालाब किनारे, नहर किनारे]
+
+time_unit_heads:   # TIME compound rule: <TIME>X का/की/के UNIT</TIME>
+  [समय, टाइम, वक्त, मौसम, दिन, रात, सुबह, शाम, दोपहर, महीना, महीने, साल, हफ्ता, हफ्ते, छुट्टियां, छुट्टियाँ]
+
+class_lexicon:     # fixed-class heads; a span whose head is listed here must carry this class
+  TIME: [सुबह, सवेरे, सवेरा, दोपहर, शाम, रात, आधी रात, दिन, आज, कल, परसों, अभी, आजकल, रोज, रोजाना, प्रतिदिन,
+         बजे, बजकर, घंटा, घंटे, मिनट, सेकंड, हफ्ता, हफ्ते, सप्ताह, महीना, महीने, साल, वर्ष,
+         सोमवार, मंगलवार, बुधवार, गुरुवार, बृहस्पतिवार, शुक्रवार, शनिवार, रविवार, संडे, मंडे, सैटरडे,
+         जनवरी, फरवरी, मार्च, अप्रैल, मई, जून, जुलाई, अगस्त, सितंबर, अक्टूबर, नवंबर, दिसंबर,
+         बरसात, सर्दियों, गर्मियों, सनसेट, सूर्यास्त, सूर्योदय, सनराइज]
+  PLACE: [घर, कमरा, रसोई, किचन, आंगन, बालकनी, हॉल, क्लासरूम, ऑफिस, दुकान, शॉप, मार्केट, बाजार, मॉल, शोरूम,
+          होटल, रेस्टोरेंट, ढाबा, बैंक, स्कूल, कॉलेज, अस्पताल, हॉस्पिटल, मंदिर, मस्जिद, चर्च, गुरुद्वारा, दरगाह,
+          स्टेशन, प्लेटफॉर्म, स्टॉप, स्टैंड, अड्डा, एयरपोर्ट, पार्क, गार्डन, बगीचा, मैदान, ग्राउंड, खेत,
+          सड़क, रोड, रास्ता, गली, पुल, ब्रिज, नदी, नहर, तालाब, समुद्र, पहाड़, जंगल, गांव, शहर, जगह,
+          बिल्डिंग, इमारत, जिम, थिएटर, म्यूजियम, फैक्ट्री, पूल, टावर, किला, बेकरी, थाना, गोदाम,
+          दिल्ली, मुंबई, भारत, इंडिया, इन्डिया]
+  OBJECT: [कार, गाड़ी, ट्रेन, मेट्रो, बाइक, साइकिल, स्कूटर, स्कूटी, ऑटो, रिक्शा, नाव, ट्रक, जहाज, प्लेन, ठेला,
+           पर्दा,
+           कुर्सी, चेयर, मेज, टेबल, सोफा, पलंग, बेड, अलमारी, किताब, बुक, कप, गिलास, ग्लास, बोतल, थैला, बैग,
+           चश्मा, बर्तन, प्लेट, मोबाइल, फोन, टीवी, पंखा, फैन, घड़ी, कैलेंडर, घंटी, मशीन, मूर्ति, पोस्टर,
+           बोर्ड, झंडा, पतंग, गुब्बारा, गुब्बारे, माला, कपड़ा, कपड़े, साड़ी, कुर्ता, पैसा, पैसे,
+           पेड़, पेड, पौधा, पौधे, फूल, घास, पत्ता, पत्ते, सेब, केला, रोटी, चाय, पानी, दूध, केक, बिस्किट,
+           सब्जी, फल, जूस, सामान, चीज, मिट्टी, पत्थर, एसी, ac, atm, एटीएम]
+
+structural_parts:  # R4.4: PLACE if directly followed by a locative postposition, else OBJECT
+  words: [छत, दीवार, फर्श, जमीन, सीढ़ी, दरवाजा, खिड़की, गेट, खंबा, खंभा, जाली, छज्जा, चबूतरा]
+  locative_next: [पर, पे, में, मे, से, तक]
+  locative_compound: [के ऊपर, के नीचे, के पास, के सामने, के पीछे, के अंदर, के अन्दर, के बाहर, के बगल,
+                      के किनारे, के आसपास, के आस-पास, के बीच, की तरफ, की ओर]
+
+homographs:        # sense decided by context (Sec. 4); exempt from lexicon-based checks
+  [बस, आम, लाइट, बीच, गर्मी, सर्दी, खाना, खाने, नाश्ता, लंच, डिनर, शादी, मेला, त्योहार, त्यौहार,
+   दिवाली, होली, फोटो, चित्र, पिक्चर, तस्वीर, सोना, सन, चिकन]
+
+never_tag:         # a span whose head is one of these is an error
+  pronouns: [मैं, मै, हम, तुम, आप, यह, ये, वह, वो, वे, इसमें, उसमें, जिसमें, जिसमे, इसमे, उसमे, यहाँ, यहां,
+             वहाँ, वहां, जहाँ, जहां, कुछ, कोई, सब]
+  spatial_adverbs: [इधर, उधर, ऊपर, नीचे, अंदर, अन्दर, बाहर, पास, दूर, सामने, पीछे, आगे, बाएँ, बाएं, दाएँ,
+                    दाएं, बीचोंबीच, साइड, किनारे, आसपास, आस-पास]
+  fillers: [अं, अ, उह, उम, हम्म, हूँ, एह, मतलब]
+  people: [लोग, आदमी, औरत, महिला, पुरुष, लड़का, लड़की, लडका, लडकी, बच्चा, बच्चे, बच्ची, बचे, अंकल, आंटी,
+           टीचर, स्टूडेंट, डॉक्टर, दुकानदार, पुजारी, पंडित, पादरी, गर्ल, गर्ल्स, बॉय, व्यक्ति, भीड़,
+           स्टाफ, भगवान, माता]
+  animals: [कुत्ता, बिल्ली, गाय, भैंस, बकरी, घोड़ा, चिड़िया, पक्षी, बर्ड, मछली, बंदर, हाथी, शेर, मुर्गा,
+            मुर्गी, कबूतर, तोता]
+  body_parts: [हाथ, पैर, सिर, मुंह, आंख, बाल, कान, नाक, चेहरा, कमर, उंगली]
+  abstract: [रंग, कलर, कलार, खुशी, काम, आवाज, मदद, बात, पूजा, सजावट, सफाई, मजा, शांति, मेहनत, सादगी,
+             दृश्य, नजारा, नाम]
+  frequency: [अक्सर, कभी, कभी-कभी, हमेशा, बार-बार, फिर, अब, बाद, पहले]
+  sky_weather: [आसमान, आसमां, असमान, आकाश, बादल, सूरज, सूर्य, चांद, तारा, तारे, धूप, हवा, बारिश, अंधेरा]
+  generic_time_alone: [समय, टाइम, वक्त, मौसम]     # error only when the span is this single word
+
+row_skip:
+  non_hindi_markers: [आहे, आहेत, आणि, मध्ये, दिसत, आहोत]   # any of these tokens -> skipped_non_hindi
+  require_devanagari: true                                  # no Devanagari letter -> skipped_no_devanagari
+
+meta_note_patterns:   # transcriber notes; nothing inside may be tagged
+  - '\([^)]*\)'
+  - 'रुक\s+\S+\s+(कर|के)\s+(\S+\s+)?(बोलता|बोलती|बोला|बोली|कहा)(\s+(है|हैं))?'
+  - 'स्पीकर\s+ने\s+विराम\s+लिया(\s+फिर\s+से\s+चालू\s+किया)?'
+
+checks:
+  errors:
+    E01: MALFORMED_TAG          # unknown/unbalanced/mismatched tag
+    E02: NESTED_TAG
+    E03: TEXT_MODIFIED          # round-trip invariant broken
+    E04: EMPTY_OR_PADDED_SPAN   # empty span or whitespace at span edge
+    E05: BAD_BOUNDARY           # tag splits a word (incl. fused 'मंदिरहै'); '-' only after a stutter fragment
+    E06: PUNCT_IN_SPAN
+    E07: EDGE_POSTPOSITION      # span starts/ends with a postposition or genitive
+    E08: HARD_BOUNDARY_INSIDE   # postposition/conjunction/copula/compound postposition inside span
+    E09: DETERMINER_IN_SPAN     # span-initial determiner/quantifier (all tags) or numeral (PLACE/OBJECT)
+    E10: ADJECTIVE_IN_SPAN      # span-initial descriptive adjective (PLACE/OBJECT)
+    E11: NEVER_TAG_HEAD
+    E12: CLASS_CONFLICT         # head in class_lexicon with a different tag, or structural part tagged against R4.4
+    E13: TAG_IN_META_NOTE
+    E14: TAG_IN_SKIPPED_ROW
+    E15: REPETITION_NOT_LAST    # in 'X X', only the last X may be tagged
+    E16: ENTITIES_MISMATCH      # entities column differs from derive_entities(tagged)
+  warnings:
+    W01: POSSIBLE_MISSED_TAG    # class_lexicon word left untagged (homographs exempt)
+    W02: FUSED_TOKEN            # e.g. 'मंदिरहै' left untagged by rule; report for data cleaning
+    W03: META_WORD_TAGGED       # फोटो/चित्र/पिक्चर tagged: confirm it is a physical item in the scene
