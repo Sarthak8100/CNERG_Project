@@ -1,0 +1,98 @@
+{
+ "language": "Hindi",
+ "created": "2026-12-25",
+ "seed": 42,
+ "dev_speakers": [
+  "103014",
+  "103020",
+  "103612",
+  "103941",
+  "104748"
+ ],
+ "test_speakers": [
+  "103491",
+  "103492",
+  "103499",
+  "103639",
+  "103720",
+  "103760",
+  "103849",
+  "103918",
+  "103920",
+  "103943",
+  "103948",
+  "103954",
+  "104418",
+  "104666",
+  "104743",
+  "104773",
+  "105877",
+  "105891",
+  "110568",
+  "74887"
+ ],
+ "pilot_clips": [
+  "Vaani-Euphonia-Pilot-103014-Image-160-Sample-6.wav",
+  "Vaani-Euphonia-Pilot-103020-Image-102-Sample-40.wav",
+  "Vaani-Euphonia-Pilot-103612-Image-825-Sample-123.wav",
+  "Vaani-Euphonia-Pilot-103941-Image-753-Sample-304.wav",
+  "Vaani-Euphonia-Pilot-104748-Image-913-Sample-526.wav"
+ ],
+ "n_dev_clips": 159,
+ "n_test_clips": 529,
+ "reference_check": {
+  "what": "Does each clip's `transcription` describe its own recording? Checked against `verbatim_transcription` (word overlap compared with shuffled transcriptions of the same speaker) and against the prompt photo (up to 5 evenly spaced clips per suspect speaker, read by eye).",
+  "wrong_confirmed_by_verbatim_and_photo": [
+   "103760",
+   "103920",
+   "103943",
+   "105877"
+  ],
+  "wrong_very_likely": [
+   "74887",
+   "103491",
+   "103918",
+   "103954",
+   "110568"
+  ],
+  "photo_mismatch_only": [
+   "103849",
+   "104418"
+  ],
+  "ok": [
+   "103014",
+   "103020",
+   "103492",
+   "103612",
+   "103639",
+   "103720",
+   "103941",
+   "103948",
+   "104666",
+   "104743",
+   "104748",
+   "104773",
+   "105891",
+   "103499"
+  ],
+  "notes": [
+   "103920 is mixed: in about 5 of 24 testable clips the transcription does fit the speech, and in 2 of those that were viewed the photo is the wrong one.",
+   "wrong_very_likely: 1 to 10 clips per speaker have usable verbatim text; all viewed photos disagree with the transcription.",
+   "photo_mismatch_only: every clip is High difficulty with no verbatim text, so it is not known whether the transcription or the photo is wrong.",
+   "103499 and 103941 have no verbatim text; they were checked against photos only."
+  ]
+ },
+ "marathi_clips_in_hindi_config": [
+  "Vaani-Euphonia-Pilot-103918-Image-728-Sample-259.wav",
+  "Vaani-Euphonia-Pilot-103918-Image-750-Sample-262.wav",
+  "Vaani-Euphonia-Pilot-103920-Image-322-Sample-286.wav",
+  "Vaani-Euphonia-Pilot-103920-Image-743-Sample-297.wav",
+  "Vaani-Euphonia-Pilot-103943-Image-215-Sample-315.wav",
+  "Vaani-Euphonia-Pilot-103943-Image-71-Sample-326.wav",
+  "Vaani-Euphonia-Pilot-103943-Image-773-Sample-327.wav",
+  "Vaani-Euphonia-Pilot-103954-Image-745-Sample-379.wav",
+  "Vaani-Euphonia-Pilot-103954-Image-752-Sample-380.wav",
+  "Vaani-Euphonia-Pilot-103954-Image-836-Sample-383.wav"
+ ],
+ "how": "5 dev speakers chosen among speakers whose transcriptions fit their own recordings, to match the corpus on clip share, difficulty mix, audio minutes, gold entity mentions and share of clips over 30 s. 103014 and 103941 are forced into dev because their clips are few-shot examples in the pass-2 prompt. Pilot: one clip per dev speaker, image prompt, 12-28 s, at least 3 gold entities, not a worked example of the convention."
+}
